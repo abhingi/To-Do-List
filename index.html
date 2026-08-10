@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusFlow | Midnight Sky Task Manager</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    /* -------------------------------------------------------------
+       1. MIDNIGHT BLUE & SKY COLOR PALETTE
+    ------------------------------------------------------------- */
+    :root {
+      /* Background Gradients */
+      --bg-start: #e0f2fe;             /* Light Sky Blue */
+      --bg-end: #f0f9ff;
+      
+      /* Main Container - Deep Midnight Navy Glassmorphism */
+      --card-bg: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.95));
+      --card-border: rgba(56, 189, 248, 0.3);
+      
+      /* Text Colors Inside Midnight Box */
+      --text-main: #f8fafc;             /* Bright White/Slate */
+      --text-muted: #94a3b8;            /* Soft Slate Blue */
+      --text-light: #38bdf8;            /* Vibrant Sky Accent */
+      
+      /* Theme Accents */
+      --accent-primary: #0284c7;       /* Deep Sky Blue */
+      --accent-primary-hover: #0369a1; 
+      --accent-success: #10b981;       /* Emerald Green */
+      --accent-warning: #f59e0b;       /* Amber */
+      --accent-danger: #ef4444;        /* Soft Red */
+
+      --item-bg: rgba(30, 41, 59, 0.7); /* Dark Navy Item Cards */
+      --item-border: rgba(56, 189, 248, 0.15);
+
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+      color: var(--text-main);
+      font-family: var(--font-body);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* -------------------------------------------------------------
+       2. AMBIENT ORBS, CLOUDS, BIRDS & HOT AIR BALLOON
+    ------------------------------------------------------------- */
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    .orb-1 {
+      width: 350px;
+      height: 350px;
+      background: #7dd3fc;
+      top: 5%;
+      left: 10%;
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: #a5f3fc;
+      bottom: 5%;
+      right: 10%;
+    }
+
+    /* Floating Soft Clouds */
+    .clouds-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 100px;
+      filter: blur(3px);
+    }
+
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 50%;
+    }
+
+    .cloud-1 { width: 180px; height: 50px; top: 8%; }
+    .cloud-1::before { width: 70px; height: 70px; top: -30px; left: 25px; }
+    .cloud-1::after { width: 50px; height: 50px; top: -20px; right: 25px; }
+
+    .cloud-2 { width: 240px; height: 65px; top: 22%; opacity: 0.85; }
+    .cloud-2::before { width: 90px; height: 90px; top: -40px; left: 35px; }
+    .cloud-2::after { width: 70px; height: 70px; top: -25px; right: 35px; }
+
+    .cloud-3 { width: 150px; height: 45px; top: 48%; opacity: 0.6; }
+    .cloud-3::before { width: 55px; height: 55px; top: -25px; left: 20px; }
+    .cloud-3::after { width: 45px; height: 45px; top: -15px; right: 20px; }
+
+    .cloud-4 { width: 210px; height: 55px; top: 68%; opacity: 0.75; }
+    .cloud-4::before { width: 80px; height: 80px; top: -35px; left: 30px; }
+    .cloud-4::after { width: 60px; height: 60px; top: -20px; right: 30px; }
+
+    .cloud-5 { width: 160px; height: 48px; top: 85%; opacity: 0.55; }
+    .cloud-5::before { width: 60px; height: 60px; top: -25px; left: 22px; }
+    .cloud-5::after { width: 48px; height: 48px; top: -18px; right: 22px; }
+
+    .cloud-6 { width: 260px; height: 70px; top: 15%; opacity: 0.5; }
+    .cloud-6::before { width: 100px; height: 100px; top: -45px; left: 40px; }
+    .cloud-6::after { width: 75px; height: 75px; top: -30px; right: 40px; }
+
+    /* Flying Birds Layer */
+    .birds-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bird {
+      position: absolute;
+      width: 24px;
+      height: 12px;
+    }
+
+    .bird-svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: #0284c7;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Hot Air Balloon */
+    .balloon-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hot-air-balloon {
+      position: absolute;
+      width: 90px;
+      height: 120px;
+      top: 18%;
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));
+    }
+
+    .balloon-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* -------------------------------------------------------------
+       3. MIDNIGHT NAVY MAIN CARD CONTAINER
+    ------------------------------------------------------------- */
+    .app-card {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.4),
+                  0 0 0 1px rgba(56, 189, 248, 0.1) inset;
+      position: relative;
+      z-index: 1;
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .app-header h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.25rem;
+    }
+
+    .app-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* -------------------------------------------------------------
+       4. FORM & TIME SCHEDULING INPUTS
+    ------------------------------------------------------------- */
+    .task-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.5);
+      padding: 1.25rem;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      margin-bottom: 2.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-main-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .task-input {
+      flex: 1;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .task-input::placeholder {
+      color: #94a3b8;
+      opacity: 0.8;
+    }
+
+    .task-input:focus {
+      border-color: var(--text-light);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover));
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 0.85rem 1.6rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-add:hover {
+      opacity: 0.92;
+    }
+
+    /* Time Options Inputs */
+    .time-options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .time-input-group {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.8);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+
+    .time-input-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .time-picker {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      color: var(--text-main);
+      width: 100%;
+      cursor: pointer;
+      color-scheme: dark;
+    }
+
+    /* -------------------------------------------------------------
+       5. LISTS GRID & COUNT BADGES
+    ------------------------------------------------------------- */
+    .lists-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 680px) {
+      .lists-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .list-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--card-border);
+    }
+
+    .list-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .badge-counter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .badge-counter.pending-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+    }
+
+    .badge-counter.completed-badge {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    .task-list {
+      list-style: none;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* -------------------------------------------------------------
+       6. TASK ITEM STYLING
+    ------------------------------------------------------------- */
+    .task-item {
+      background: var(--item-bg);
+      border: 1px solid var(--item-border);
+      border-radius: 16px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .task-item:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 8px 15px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .task-main-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toggle-check {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--text-muted);
+      border-radius: 6px;
+      outline: none;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-check::before {
+      content: "✓";
+      font-size: 13px;
+      color: #ffffff;
+      transform: scale(0);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-check:checked {
+      background: var(--accent-success);
+      border-color: var(--accent-success);
+    }
+
+    .toggle-check:checked::before {
+      transform: scale(1);
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .edit-input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--text-light);
+      border-radius: 6px;
+      padding: 4px 8px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn-action {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-action:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .btn-action.delete:hover {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+    }
+
+    .task-schedule-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: 34px;
+    }
+
+    .time-badge {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--text-muted);
+    }
+
+    .time-badge.start {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }
+
+    .time-badge.due {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border: 2px dashed var(--card-border);
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Background Orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <!-- Background Animated Clouds -->
+  <div class="clouds-layer">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="cloud cloud-4"></div>
+    <div class="cloud cloud-5"></div>
+    <div class="cloud cloud-6"></div>
+  </div>
+
+  <!-- Background Animated Birds -->
+  <div class="birds-layer">
+    <div class="bird bird-1"><svg class="bird-svg" viewBox="0 0 24 12"><path d="M0 12 C 6 0, 12 0, 12 12 C 12 0, 18 0, 24 12"></path></svg></div>
+    <div class="bird bird-2"><svg class="bird-svg" viewBox="0 0 24 12"><path d="M0 12 C 6 0, 12 0, 12 12 C 12 0, 18 0, 24 12"></path></svg></div>
+    <div class="bird bird-3"><svg class="bird-svg" viewBox="0 0 24 12"><path d="M0 12 C 6 0, 12 0, 12 12 C 12 0, 18 0, 24 12"></path></svg></div>
+    <div class="bird bird-4"><svg class="bird-svg" viewBox="0 0 24 12"><path d="M0 12 C 6 0, 12 0, 12 12 C 12 0, 18 0, 24 12"></path></svg></div>
+    <div class="bird bird-5"><svg class="bird-svg" viewBox="0 0 24 12"><path d="M0 12 C 6 0, 12 0, 12 12 C 12 0, 18 0, 24 12"></path></svg></div>
+    <div class="bird bird-6"><svg class="bird-svg" viewBox="0 0 24 12"><path d="M0 12 C 6 0, 12 0, 12 12 C 12 0, 18 0, 24 12"></path></svg></div>
+  </div>
+
+  <!-- Hot Air Balloon Layer -->
+  <div class="balloon-layer">
+    <div class="hot-air-balloon" id="hot-air-balloon">
+      <svg class="balloon-svg" viewBox="0 0 100 140">
+        <!-- Balloon Body -->
+        <path d="M50 5 C 20 5, 5 30, 5 55 C 5 80, 32 95, 38 102 L 62 102 C 68 95, 95 80, 95 55 C 95 30, 80 5, 50 5 Z" fill="#0284c7" />
+        <!-- Stripes -->
+        <path d="M50 5 C 32 5, 20 30, 22 55 C 24 80, 42 102, 42 102 L 58 102 C 58 102, 76 80, 78 55 C 80 30, 68 5, 50 5 Z" fill="#38bdf8" />
+        <path d="M50 5 C 42 5, 36 30, 37 55 C 38 80, 47 102, 47 102 L 53 102 C 53 102, 62 80, 63 55 C 64 30, 58 5, 50 5 Z" fill="#f59e0b" />
+        <!-- Ropes -->
+        <line x1="38" y1="102" x2="42" y2="118" stroke="#334155" stroke-width="1.5" />
+        <line x1="62" y1="102" x2="58" y2="118" stroke="#334155" stroke-width="1.5" />
+        <line x1="47" y1="102" x2="46" y2="118" stroke="#334155" stroke-width="1" />
+        <line x1="53" y1="102" x2="54" y2="118" stroke="#334155" stroke-width="1" />
+        <!-- Basket -->
+        <rect x="40" y="118" width="20" height="15" rx="3" fill="#78350f" />
+        <rect x="38" y="116" width="24" height="3" rx="1" fill="#92400e" />
+        <!-- People in Basket -->
+        <circle cx="46" cy="112" r="3" fill="#f87171" />
+        <circle cx="54" cy="112" r="3" fill="#38bdf8" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Midnight Navy Main Container -->
+  <main class="app-card">
+    <header class="app-header">
+      <h1>FocusFlow</h1>
+      <p>Organize your day with flexible time scheduling</p>
+    </header>
+
+    <!-- Form with Title & Start/Due Time Inputs -->
+    <form class="task-form" id="task-form">
+      <div class="form-main-row">
+        <input 
+          type="text" 
+          class="task-input" 
+          id="task-input" 
+          placeholder="What task would you like to plan?" 
+          required 
+          autocomplete="off"
+        />
+        <button type="submit" class="btn-add" id="btn-add">
+          <span>Add Task</span>
+        </button>
+      </div>
+
+      <!-- Time Scheduling Row -->
+      <div class="time-options-row">
+        <div class="time-input-group">
+          <label for="start-time">Start Time:</label>
+          <input type="datetime-local" class="time-picker" id="start-time" />
+        </div>
+        <div class="time-input-group">
+          <label for="due-time">Complete By:</label>
+          <input type="datetime-local" class="time-picker" id="due-time" />
+        </div>
+      </div>
+    </form>
+
+    <!-- Lists Grid -->
+    <div class="lists-grid">
+      <!-- Pending Tasks -->
+      <section class="list-section">
+        <div class="list-section-header">
+          <h2 class="list-title">Pending Tasks</h2>
+          <span class="badge-counter pending-badge" id="pending-count">0 pending</span>
+        </div>
+        <ul class="task-list" id="pending-list"></ul>
+      </section>
+
+      <!-- Completed Tasks -->
+      <section class="list-section">
+        <div class="list-section-header">
+          <h2 class="list-title">Completed Tasks</h2>
+          <span class="badge-counter completed-badge" id="completed-count">0 completed</span>
+        </div>
+        <ul class="task-list" id="completed-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. STATE & LOCALSTORAGE PERSISTENCE
+      let tasks = JSON.parse(localStorage.getItem('focusflow_midnight_tasks')) || [];
+
+      const taskForm = document.getElementById('task-form');
+      const taskInput = document.getElementById('task-input');
+      const startTimeInput = document.getElementById('start-time');
+      const dueTimeInput = document.getElementById('due-time');
+      
+      const pendingList = document.getElementById('pending-list');
+      const completedList = document.getElementById('completed-list');
+      const pendingCount = document.getElementById('pending-count');
+      const completedCount = document.getElementById('completed-count');
+
+      function saveTasks() {
+        localStorage.setItem('focusflow_midnight_tasks', JSON.stringify(tasks));
+      }
+
+      // 2. GSAP AMBIENT, CLOUDS, BIRDS & BALLOON ANIMATIONS
+      gsap.to('.orb-1', {
+        x: 35, y: -25, duration: 5.5, repeat: -1, yoyo: true, ease: 'sine.inOut'
+      });
+
+      gsap.to('.orb-2', {
+        x: -35, y: 25, duration: 6.5, repeat: -1, yoyo: true, ease: 'sine.inOut'
+      });
+
+      // Continuous Clouds
+      const cloudConfigs = [
+        { el: '.cloud-1', speed: 28, delay: 0 },
+        { el: '.cloud-2', speed: 38, delay: 4 },
+        { el: '.cloud-3', speed: 32, delay: 10 },
+        { el: '.cloud-4', speed: 42, delay: 2 },
+        { el: '.cloud-5', speed: 36, delay: 14 },
+        { el: '.cloud-6', speed: 48, delay: 8 }
+      ];
+
+      cloudConfigs.forEach(c => {
+        gsap.fromTo(c.el,
+          { x: '-300px' },
+          { x: '110vw', duration: c.speed, repeat: -1, delay: c.delay, ease: 'none' }
+        );
+      });
+
+      // Continuous Birds
+      const birds = [
+        { el: '.bird-1', top: '12%', scale: 0.8, speed: 18, delay: 0 },
+        { el: '.bird-2', top: '22%', scale: 0.6, speed: 22, delay: 3 },
+        { el: '.bird-3', top: '15%', scale: 0.5, speed: 26, delay: 7 },
+        { el: '.bird-4', top: '75%', scale: 0.7, speed: 20, delay: 2 },
+        { el: '.bird-5', top: '82%', scale: 0.55, speed: 24, delay: 9 },
+        { el: '.bird-6', top: '35%', scale: 0.85, speed: 16, delay: 12 }
+      ];
+
+      birds.forEach(b => {
+        gsap.set(b.el, { top: b.top, scale: b.scale });
+        
+        gsap.fromTo(b.el, 
+          { x: '-50px', y: '0px' }, 
+          { 
+            x: '105vw', 
+            y: '+=25', 
+            duration: b.speed, 
+            repeat: -1, 
+            delay: b.delay, 
+            ease: 'none' 
+          }
+        );
+
+        gsap.to(`${b.el} .bird-svg`, {
+          scaleY: 0.4,
+          duration: 0.35,
+          repeat: -1,
+          yoyo: true,
+          ease: 'power1.inOut'
+        });
+      });
+
+      // Hot Air Balloon Motion (Floating Across + Gentle Bobbing)
+      gsap.fromTo('#hot-air-balloon',
+        { x: '-150px' },
+        { x: '110vw', duration: 45, repeat: -1, ease: 'none' }
+      );
+
+      gsap.to('#hot-air-balloon', {
+        y: '+=35',
+        rotation: 3,
+        duration: 3.5,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
+      });
+
+      gsap.from('.app-card', {
+        opacity: 0,
+        y: 25,
+        duration: 0.9,
+        ease: 'power3.out'
+      });
+
+      // 3. RENDER TASKS
+      function renderTasks() {
+        pendingList.innerHTML = '';
+        completedList.innerHTML = '';
+
+        const pendingTasks = tasks.filter(t => !t.completed);
+        const completedTasks = tasks.filter(t => t.completed);
+
+        pendingCount.textContent = `${pendingTasks.length} pending`;
+        completedCount.textContent = `${completedTasks.length} completed`;
+
+        if (pendingTasks.length === 0) {
+          pendingList.innerHTML = `<div class="empty-state">🌤️ All clear! Schedule a new task to begin.</div>`;
+        } else {
+          pendingTasks.forEach(task => pendingList.appendChild(createTaskElement(task)));
+        }
+
+        if (completedTasks.length === 0) {
+          completedList.innerHTML = `<div class="empty-state">✨ No completed tasks yet.</div>`;
+        } else {
+          completedTasks.forEach(task => completedList.appendChild(createTaskElement(task)));
+        }
+      }
+
+      function formatDateTime(dateTimeStr) {
+        if (!dateTimeStr) return null;
+        const d = new Date(dateTimeStr);
+        return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      // 4. CREATE TASK DOM ELEMENT
+      function createTaskElement(task) {
+        const li = document.createElement('li');
+        li.className = `task-item ${task.completed ? 'completed' : ''}`;
+        li.dataset.id = task.id;
+
+        const formattedStart = formatDateTime(task.startTime);
+        const formattedDue = formatDateTime(task.dueTime);
+
+        li.innerHTML = `
+          <div class="task-main-row">
+            <input 
+              type="checkbox" 
+              class="toggle-check" 
+              ${task.completed ? 'checked' : ''} 
+              aria-label="Mark completed"
+            />
+            <span class="task-text">${escapeHtml(task.text)}</span>
+            <div class="task-actions">
+              <button class="btn-action edit" title="Edit Task">✎</button>
+              <button class="btn-action delete" title="Delete Task">✕</button>
+            </div>
+          </div>
+          <div class="task-schedule-info">
+            ${formattedStart ? `<span class="time-badge start">▶ Start: ${formattedStart}</span>` : ''}
+            ${formattedDue ? `<span class="time-badge due">⏰ Due: ${formattedDue}</span>` : ''}
+            <span class="time-badge">${task.completed ? 'Completed: ' + task.completedAt : 'Added: ' + task.createdAt}</span>
+          </div>
+        `;
+
+        li.querySelector('.toggle-check').addEventListener('change', () => toggleTaskComplete(task.id, li));
+        li.querySelector('.btn-action.edit').addEventListener('click', () => handleEditTask(task.id, li));
+        li.querySelector('.btn-action.delete').addEventListener('click', () => handleDeleteTask(task.id, li));
+
+        return li;
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      // 5. TASK OPERATIONS
+      taskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = taskInput.value.trim();
+        if (!text) return;
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const newTask = {
+          id: Date.now().toString(),
+          text: text,
+          startTime: startTimeInput.value || null,
+          dueTime: dueTimeInput.value || null,
+          completed: false,
+          createdAt: timeStr,
+          completedAt: null
+        };
+
+        tasks.unshift(newTask);
+        saveTasks();
+        renderTasks();
+
+        const newEl = pendingList.querySelector(`[data-id="${newTask.id}"]`);
+        if (newEl) {
+          gsap.from(newEl, {
+            opacity: 0,
+            y: -15,
+            scale: 0.95,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        }
+
+        taskInput.value = '';
+        startTimeInput.value = '';
+        dueTimeInput.value = '';
+      });
+
+      function toggleTaskComplete(id, element) {
+        gsap.to(element, {
+          scale: 0.95,
+          opacity: 0,
+          duration: 0.25,
+          onComplete: () => {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+              task.completed = !task.completed;
+              task.completedAt = task.completed ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+              saveTasks();
+              renderTasks();
+            }
+          }
+        });
+      }
+
+      function handleEditTask(id, element) {
+        const textSpan = element.querySelector('.task-text');
+        const currentText = textSpan.textContent;
+        const mainRow = element.querySelector('.task-main-row');
+
+        const editInput = document.createElement('input');
+        editInput.type = 'text';
+        editInput.className = 'edit-input';
+        editInput.value = currentText;
+
+        mainRow.replaceChild(editInput, textSpan);
+        editInput.focus();
+
+        function saveEdit() {
+          const updatedText = editInput.value.trim();
+          if (updatedText && updatedText !== currentText) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+              task.text = updatedText;
+              saveTasks();
+            }
+          }
+          renderTasks();
+        }
+
+        editInput.addEventListener('blur', saveEdit);
+        editInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') saveEdit();
+          if (e.key === 'Escape') renderTasks();
+        });
+      }
+
+      function handleDeleteTask(id, element) {
+        gsap.to(element, {
+          opacity: 0,
+          scale: 0.8,
+          height: 0,
+          paddingTop: 0,
+          paddingBottom: 0,
+          marginBottom: 0,
+          duration: 0.3,
+          ease: 'power2.in',
+          onComplete: () => {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+          }
+        });
+      }
+
+      renderTasks();
+    });
+  </script>
+</body>
+</html>
